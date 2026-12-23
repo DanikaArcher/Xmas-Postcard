@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>North Pole postcard</title>
 <meta name="claude:search" content="An animated papercraft Christmas postcard. Two dogs pull Santa's sleigh across the sky and he parachutes a postcard into a red post box, then it springs out with a Christmas stamp, a North Pole postmark and a short message. Tap to flip it over to a colourful watercolour of the year 2026. Also called an e-card or digital greeting card.">
+<meta name="description" content="Santa has dropped off a Christmas postcard for you. Tap to open it!">
+<meta property="og:type" content="website">
+<meta property="og:title" content="You’ve got a Christmas postcard!">
+<meta property="og:description" content="Santa has dropped it off from the North Pole. Tap to open it!">
+<meta property="og:url" content="https://danikaarcher.github.io/Xmas-Postcard/">
+<meta property="og:image" content="https://danikaarcher.github.io/Xmas-Postcard/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A colourful watercolour of 2026 with a Christmas tree, a black cat and two happy dogs">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c2201b' d='M5 31V13C5 1 27 1 27 13V31z'/%3E%3Cpath fill='%23fff' d='M3 13C1 5 8 2 16 2S31 5 29 13C26 16 23 11 20 13S14 16 11 13 6 16 3 13zM9 21H23V28H9z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Oleo+Script:wght@700&display=swap">
 <style>
@@ -74,6 +85,14 @@ body.here.away:not(.tall) #cast .kitkat{transform:translateY(-120%)}
 #parcel{top:0;width:min(110px,24vw);margin-left:calc(min(110px,24vw)/-2);opacity:0}
 body:not(.intro) :is(#parcel,#post,#skip){display:none}
 .intro #drop{opacity:0;pointer-events:none}.intro :is(#go,#closer){display:none}
+/* Phones held sideways: buttons move beside the card so it can fill the height */
+.short #stage{inset:0 176px 0 0}
+.short #bar{inset:0 6px 0 auto;width:164px;flex-direction:column;justify-content:center;align-items:center}
+.short button{font-size:17px;padding:6px 14px}
+.short :is(.fir,.pole){display:none}
+.short #sleigh{width:50vw;top:6%}
+.short #post{width:80px;margin-left:-40px;bottom:10px}
+.short #parcel{width:64px;margin-left:-32px}
 #skip{background:#fff;color:var(--red);box-shadow:0 4px 0 #d9c3d6,0 9px 14px #05264a55}
 #bar{position:fixed;inset:auto 0 max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px}
 #closer[hidden]{display:none}#closer{background:#fff;color:var(--red);box-shadow:0 4px 0 #d9c3d6,0 9px 14px #05264a77}
@@ -229,12 +248,12 @@ $('snow').innerHTML = Array.from({length: 42}, () => { const r = rnd(5, 14), t =
 
 // ── Layout ──
 const fit = () => {
-  const W = innerWidth, H = innerHeight, tall = W / H < .85, r = tall ? .72 : 1.4075;
-  const w = Math.min(W * (tall ? .88 : .67), (H - 130) * r, 1000), st = document.documentElement.style;
+  const W = innerWidth, H = innerHeight, tall = W / H < .85, short = !tall && H < 500, r = tall ? .72 : 1.4075;
+  const w = short ? Math.min(W - 196, (H - 24) * r) : Math.min(W * (tall ? .88 : .67), (H - 130) * r, 1000), st = document.documentElement.style;
   // On wide screens the card grows when it turns to the painting
-  st.setProperty('--up', tall ? 1 : Math.min(W * .86, (H - 120) * r, 1150) / w);
+  st.setProperty('--up', tall || short ? 1 : Math.min(W * .86, (H - 120) * r, 1150) / w);
   st.setProperty('--w', w + 'px'); st.setProperty('--h', w / r + 'px');
-  document.body.classList.toggle('tall', tall);
+  document.body.classList.toggle('tall', tall); document.body.classList.toggle('short', short);
   const k = tall ? .7 : 1, n = Math.max(1, Math.round(W / 420)), rep = b => Array.from({length: n}, () => b).flat();
   $('wall').setAttribute('viewBox', `0 0 ${W} ${H}`);
   $('wall').innerHTML = cut(hang(W, H * .24, rep([[3, 12], [4, -30], [3, 18]]), '#b98fbd')) + cut(hang(W, H * .13, rep([[4, 20], [3, -26], [4, 6]]), '#e6bcd2')) + cut(hang(W, H * .05, rep([[3, -8], [4, 14], [3, -6]]), '#fdf6f8')) +
@@ -270,8 +289,8 @@ const finish = () => {
 };
 const play = () => {
   if (!document.body.classList.contains('intro')) return;
-  const W = innerWidth, sw = $('sleigh').clientWidth || Math.min(560, W * .74), sTop = innerHeight * .12, sh = sw * 230 / 560;
-  const bx = $('post').getBoundingClientRect(), slot = bx.top + bx.height * .35, pw = Math.min(110, W * .24), ph = pw * 170 / 120;
+  const W = innerWidth, sw = $('sleigh').clientWidth || Math.min(560, W * .74), sTop = $('sleigh').getBoundingClientRect().top || innerHeight * .12, sh = sw * 230 / 560;
+  const bx = $('post').getBoundingClientRect(), slot = bx.top + bx.height * .35, pw = $('parcel').clientWidth || Math.min(110, W * .24), ph = pw * 170 / 120;
   const hover = W / 2 - sw * .3, from = -sw * .16, y0 = sTop + sh * .72 - ph * .5, y1 = slot - ph * .8;
   const st = $('stage').getBoundingClientRect(), up = slot - (st.top + st.height / 2);
   const go = (id, frames, delay, duration, easing = 'linear') => playing.push($(id).animate(frames, {delay, duration, easing, fill: 'both'}));
