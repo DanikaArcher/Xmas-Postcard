@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>North Pole postcard</title>
+<meta name="claude:search" content="An animated papercraft Christmas postcard. Two dogs pull Santa's sleigh across the sky and he parachutes a postcard into a red post box, then it springs out with a Christmas stamp, a North Pole postmark and a short message. Tap to flip it over to a colourful watercolour of the year 2026. Also called an e-card or digital greeting card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Oleo+Script:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--red:#c2201b;--navy:#0b3f73;--blue:#17629b;--paper:#fbfcfc;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .2 0 0 0 0 .3 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--blue);color:var(--navy);font:600 22px/1.25 Caveat,"Segoe Print","Bradley Hand",cursive}
+#wall,#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#snow i{position:absolute;top:-20px;border-radius:50%;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),calc(100vh + 40px),0)}}
+#sleigh{position:fixed;left:0;top:12%;width:min(560px,74vw);transform:translateX(-110%);pointer-events:none;overflow:visible}
+
+#stage{position:fixed;inset:0 0 72px;display:grid;place-items:center;perspective:1600px}
+#drop,#tilt,#card,.pic{transform-style:preserve-3d}
+#drop{width:var(--w);height:var(--h);cursor:pointer}
+#tilt,#card{width:100%;height:100%}
+#tilt{transition:transform .35s ease-out}
+#card{position:relative;transition:transform 1.3s cubic-bezier(.45,0,.2,1)}
+#card.pictured{transform:scale(var(--up)) rotateY(180deg)}
+.side,.pic,.pic svg,.edge{position:absolute;inset:0;width:100%;height:100%}
+.side{backface-visibility:hidden;border-radius:4px;box-shadow:0 20px 36px #05264a80,0 4px 8px #05264a55}
+
+/* Written side */
+.back{container-type:inline-size;padding:2cqw;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,#fff 14px 28px,#2f86b0 28px 42px,#fff 42px 56px)}
+.sheet{position:relative;height:100%;background:var(--paper) var(--grain);display:grid;grid-template-columns:1.12fr 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:6%;padding:2.6% 4% 4%}
+.sheet h1{grid-column:1/-1;margin:0;text-align:center;font:700 5cqw/1.1 "Oleo Script",Georgia,serif;color:var(--navy)}
+.msg{align-self:center}
+.msg h2{margin:0 0 .25em;font:700 6cqw/1 "Oleo Script",Georgia,serif;color:var(--red)}
+.msg p{margin:0 0 .45em;font-size:3.3cqw;line-height:1.15}
+.msg .from{margin:0;font-size:4cqw}
+.addr{position:relative;border-left:2px solid #0b3f7344;padding-left:12%;display:flex;flex-direction:column;justify-content:flex-end}
+.addr p{margin:0;border-bottom:2px solid #0b3f7355;padding:.35em .2em 0;font-size:3.1cqw;line-height:1.15}
+#stamp{position:absolute;right:0;top:-6%;width:43%;transform:rotate(2deg);overflow:visible}
+#mark{position:absolute;right:23%;top:0;width:70%;overflow:visible;opacity:.82}
+.label{align-self:start;margin-top:5%;padding:.35em .8em;background:var(--red);color:#fff;font:700 2.2cqw/1.2 "Oleo Script",Georgia,serif;transform:rotate(-1.5deg);box-shadow:1px 3px 4px #05264a44}
+.tall .sheet{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 41% minmax(0,1fr);padding:3% 6% 4%}
+.tall .sheet h1{font-size:8.5cqw;text-align:left}
+.tall .addr{order:1;border-left:0;padding:0 0 3%}
+.tall .msg{order:2}
+.tall .msg h2{font-size:9.5cqw}.tall .msg p{font-size:5.3cqw;line-height:1.1}.tall .msg .from{font-size:6.6cqw}
+.tall .addr p{font-size:4.8cqw;padding-top:.2em}.tall .label{font-size:3.7cqw;margin-top:0}
+.tall #stamp{top:0;width:32%}.tall #mark{right:22%;top:-5%;width:45%}
+
+/* Picture side: the painting */
+.front,.pic{top:calc((var(--h) - var(--w)/1.4075)/2);bottom:auto;height:calc(var(--w)/1.4075)}
+.front{transform:rotateY(180deg);background:#fff}
+.pic{transform:rotateY(180deg);visibility:hidden;transition:visibility 0s .5s}
+.pictured .pic{visibility:visible}
+.pic>div{position:absolute;inset:2%;transform-style:preserve-3d}
+.pic img{position:absolute;inset:0;width:100%;height:100%;transform:translateZ(1px)}
+
+/* Cut-outs standing around the postcard */
+#cast{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#cast svg{position:absolute;width:var(--cw);height:auto;overflow:visible;transform:translateY(300%);transition:transform .9s cubic-bezier(.3,1.35,.5,1) var(--cd,0s)}
+#cast .kitkat{transform:translateY(-120%)}
+.here #cast svg{transform:none}
+body.here.away:not(.tall) #cast svg{transform:translateY(300%);transition-timing-function:ease-in}
+body.here.away:not(.tall) #cast .kitkat{transform:translateY(-120%)}
+.kitkat{--cw:14vw;top:-6px;right:1.5%;--cd:.45s}.rottie{--cw:16.5vw;left:.5%;bottom:-4px;--cd:.1s}.staffy{--cw:17.5vw;right:.5%;bottom:0;--cd:.2s}
+.fir{--cw:19vw;right:0;bottom:15%}.pole{--cw:15vw;left:.5%;bottom:22%}
+.tall .kitkat{--cw:27vw}.tall .rottie{--cw:31vw;bottom:70px}.tall .staffy{--cw:35vw;bottom:72px}.tall .fir{--cw:27vw;right:35%;bottom:84px}.tall .pole{display:none}
+
+/* Opening scene */
+#parcel,#post{position:fixed;left:50%;overflow:visible;pointer-events:none}
+#post{width:min(150px,32vw);margin-left:calc(min(150px,32vw)/-2);bottom:max(8%,84px);transform-origin:50% 100%}
+#parcel{top:0;width:min(110px,24vw);margin-left:calc(min(110px,24vw)/-2);opacity:0}
+body:not(.intro) :is(#parcel,#post,#skip){display:none}
+.intro #drop{opacity:0;pointer-events:none}.intro :is(#go,#closer){display:none}
+#skip{background:#fff;color:var(--red);box-shadow:0 4px 0 #d9c3d6,0 9px 14px #05264a55}
+#bar{position:fixed;inset:auto 0 max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px}
+#closer[hidden]{display:none}#closer{background:#fff;color:var(--red);box-shadow:0 4px 0 #d9c3d6,0 9px 14px #05264a77}
+#zoom{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;overflow:auto}
+#zoom img{display:block;height:max(100%,calc(100vw/1.4075));width:auto;max-width:none}
+@media(min-width:900px){#zoom img{height:auto;width:max(100%,1700px)}}
+#shut{position:fixed;right:14px;top:14px}
+button{min-height:48px;padding:6px 20px;border:0;border-radius:4px;background:var(--red);color:#fff;font:700 19px/1.2 "Oleo Script",Georgia,serif;white-space:nowrap;box-shadow:0 4px 0 #8d120f,0 9px 14px #05264a77;cursor:pointer}
+button:focus-visible{outline:3px solid #0b3f73;outline-offset:4px}
+@media(hover:none){#tilt{animation:sway 7s ease-in-out infinite alternate}@keyframes sway{from{transform:rotateY(-6deg) rotateX(3deg)}to{transform:rotateY(6deg) rotateX(-3deg)}}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}#snow i{top:var(--rest)}}
+</style>
+</head>
+<body class="intro">
+<svg id="wall" aria-hidden="true"></svg>
+<div id="snow" aria-hidden="true"></div>
+<div id="cast" aria-hidden="true"></div>
+<main id="stage"><div id="drop"><div id="tilt"><div id="card">
+  <section class="side back" id="written"><div class="sheet">
+    <h1>Post card</h1>
+    <div class="msg" id="msg"></div>
+    <div class="addr">
+      <svg id="stamp" viewBox="0 0 120 150" role="img" aria-label="Christmas stamp"></svg>
+      <svg id="mark" viewBox="0 0 230 120" role="img" aria-label="Postmark: Santa's Post Office, North Pole"></svg>
+      <div class="label" id="label"></div>
+      <div id="to"></div>
+    </div>
+  </div></section>
+  <div class="side front"></div>
+  <section class="pic" id="pic" role="img" aria-hidden="true"></section>
+</div></div></div></main>
+<svg id="parcel" viewBox="-60 -110 120 170" aria-hidden="true"></svg>
+<svg id="post" viewBox="0 0 100 172" aria-hidden="true"></svg>
+<svg id="sleigh" viewBox="-80 -150 560 230" aria-hidden="true"></svg>
+<div id="bar"><button id="skip">Skip</button><button id="go">Flip the postcard</button><button id="closer" hidden>Look closer</button></div>
+<dialog id="zoom" aria-label="The painting, full size"><img alt=""><button id="shut">Close</button></dialog>
+
+<script>
+{
+// ─────────── Edit your postcard here ───────────
+const CARD = {
+  title: 'Merry Christmas!',
+  message: [
+    'Wishing you a cozy day, good food, and great people!',
+    'Thank you for being such a lovely part of my year - it truly would not have been the same without your gorgeous presence!',
+    'Flip over for some very awesome highlights of the year :)'
+  ],
+  from: 'Love, Dan',
+  to: ['A dear friend', 'The coziest house', 'By the Christmas tree'],
+  label: 'Delivered by Santa',
+  postmarkDate: '24 DEC 2026',
+  art: 'artwork.jpg',
+  artDescription: 'Watercolour by Danika of highlights from 2026: big painted numbers, flags, pink skis, a surf rescue board, a Christmas tree, Kitkat the black cat, and two happy dogs, one in a Santa hat, wishing you a very merry Christmas'
+};
+// ───────────────────────────────────────────────
+
+const $ = id => document.getElementById(id);
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const add = (box, tag, text, cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; box.append(e); };
+
+add($('msg'), 'h2', CARD.title);
+CARD.message.forEach(m => add($('msg'), 'p', m));
+add($('msg'), 'p', CARD.from, 'from');
+CARD.to.forEach(t => add($('to'), 'p', t));
+$('label').textContent = CARD.label;
+
+// ── Paper shapes ──
+// A soft shadow made of stacked offset copies, then the paper itself
+const cut = (art, k = 1) => {
+  const dark = art.replace(/(fill|stroke)="#[^"]*"/g, '$1="#05264a"');
+  return [1, 2, 3, 4].map(n => `<g opacity=".085" transform="translate(${n * 2 * k} ${n * 3 * k})">${dark}</g>`).join('') + art;
+};
+const at = (x, y, s, art) => `<g transform="translate(${x} ${y}) scale(${s})">${art}</g>`;
+const stroke = (d, w, c) => `<path fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
+
+// ── Pieces cut from the painting: [x offset, y offset, outline] in artwork pixels ──
+const PIECES = {
+  fir: [1300, 0, '365,195 382,228 440,238 435,258 408,270 415,290 440,285 465,310 460,335 485,350 515,380 505,405 490,425 515,440 510,460 545,470 585,500 580,540 545,550 525,565 560,600 600,640 628,680 620,715 580,725 600,740 640,760 690,820 698,860 640,880 560,885 480,875 400,885 330,870 250,882 150,872 130,860 118,805 60,785 85,745 115,735 80,715 95,680 125,640 165,600 185,575 140,580 155,545 190,520 205,490 225,455 215,440 225,400 245,365 290,330 320,295 335,270 312,245 322,235 350,230'],
+  kitkat: [1300, 0, '325,12 370,8 400,2 500,5 560,10 580,8 582,20 592,65 585,110 570,130 575,160 552,165 548,232 515,200 495,180 455,165 420,152 390,165 345,188 345,165 360,110 348,108 360,80 362,40'],
+  staffy: [1040, 781, '530,262 575,285 630,305 650,290 680,270 685,235 705,215 715,195 722,165 735,150 790,132 860,130 915,145 930,175 945,235 946,268 960,285 955,310 920,314 898,295 900,278 875,250 872,290 850,315 880,365 892,400 890,450 905,510 930,545 960,555 960,596 930,592 900,565 860,495 845,480 790,490 760,492 775,560 788,600 785,640 735,640 735,600 745,590 715,520 695,490 690,520 692,545 680,556 655,545 655,520 660,455 670,425 640,425 615,435 590,480 560,550 555,575 525,578 517,555 545,490 565,425 575,385 600,345 625,318 590,305 545,285'],
+  rottie: [1040, 781, '62,215 70,170 100,130 130,110 165,65 215,35 245,38 255,20 290,10 330,12 365,25 385,60 395,90 408,120 400,135 412,180 440,260 465,330 478,390 500,398 560,398 576,412 565,445 545,470 530,487 480,490 455,488 475,550 505,575 530,600 535,632 505,639 290,639 235,635 212,610 195,578 150,578 90,555 55,520 44,470 44,380 55,330 85,295 105,278 80,250']
+};
+let uid = 0;
+const box = {}; // outline and bounds of each piece
+for (const [k, [ox, oy, pts]] of Object.entries(PIECES)) {
+  const q = pts.split(' ').map(t => t.split(',').map(Number)).map(([x, y]) => [x + ox, y + oy]);
+  const xs = q.map(t => t[0]), ys = q.map(t => t[1]), x = Math.min(...xs), y = Math.min(...ys);
+  box[k] = {x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y, d: 'M' + q.map(t => t.join(' ')).join('L') + 'z'};
+}
+// Shadow, white cut edge, then the painting showing through the outline
+const snip = (k, deep = 1) => {
+  const {d} = box[k], id = 'c' + uid++;
+  return [1, 2, 3, 4].map(n => `<path opacity=".11" fill="#05264a" transform="translate(${n * 4 * deep} ${n * 6 * deep})" d="${d}"/>`).join('') +
+    `<path fill="#ffffff" stroke="#ffffff" stroke-width="13" stroke-linejoin="round" d="${d}"/><clipPath id="${id}"><path d="${d}"/></clipPath><image href="${CARD.art}" width="2000" height="1421" clip-path="url(#${id})"/>`;
+};
+const pieceSvg = (k, cls = '', css = '') => { const b = box[k]; return `<svg class="${cls}" style="${css}" viewBox="${b.x} ${b.y} ${b.w} ${b.h}">${snip(k)}</svg>`; };
+const place = (k, x, y, h) => { const b = box[k], f = h / b.h; return `<g transform="translate(${x} ${y}) scale(${f}) translate(${-b.x} ${-b.y})">${snip(k)}</g>`; };
+
+const sleigh = c => `<path fill="${c}" d="M-62 -10C-60 20 -42 27 -12 27H28C46 25 52 8 50 -16C42 -5 32 -4 20 -4H-28C-40 -8 -44 -27 -64 -27C-71 -21 -66 -14 -62 -10z"/>` +
+  `<path fill="${c}" d="M-50 -6C-62 -32 -46 -46 -35 -45L-39 -55H-23L-27 -45C-12 -38 -14 -14 -18 -3z"/>` +
+  `<path fill="${c}" d="M-12 -2C-15 -26 -6 -38 6 -38C20 -36 25 -18 23 -2z"/><circle cx="7" cy="-44" r="9.5" fill="${c}"/><path fill="${c}" d="M8 -42L20 -42C21 -32 16 -27 9 -26zM-3 -47C-3 -60 4 -66 -9 -69C6 -74 17 -62 17 -48z"/><circle cx="-10" cy="-68" r="4.5" fill="${c}"/>` +
+  stroke('M10 -26L34 -19', 7, c) + stroke('M-62 43H50C70 43 72 22 58 21C48 21 47 33 56 33M-34 27V42M24 27V42', 4.5, c);
+const tree = (x, y, s, a, b) => {
+  const tier = (t, w, h) => `<path fill="${a}" d="M0 ${t}L${-w} ${t + h}L${-w * .62} ${t + h - 4}L${-w * .4} ${t + h + 5}L0 ${t + h}z"/><path fill="${b}" d="M0 ${t}L${w} ${t + h}L${w * .62} ${t + h - 4}L${w * .4} ${t + h + 5}L0 ${t + h}z"/>`;
+  return at(x, y, s, `<path fill="${b}" d="M-4 -20h8V8h-8z"/>` + tier(-70, 34, 56) + tier(-100, 27, 52) + tier(-128, 20, 48) + tier(-150, 13, 38) +
+    stroke('M-24 -19L20 -30M-18 -56L15 -67M-12 -90L10 -99', 5, '#e2402c') + '<path fill="#f3c722" d="M0 -168L5 -157L17 -156L8 -148L11 -136L0 -142L-11 -136L-8 -148L-17 -156L-5 -157z"/>');
+};
+// Clouds hanging from the top edge: bumps listed right to left as [width, rise]
+const hang = (W, y, bumps, c) => {
+  const sum = bumps.reduce((t, b) => t + b[0], 0);
+  return `<path fill="${c}" d="M0 -40H${W}V${y}${bumps.map(([w, r]) => { const d = w / sum * W; return `a${d * .54} ${d * .5} 0 0 1 ${-d} ${r}`; }).join('')}z"/>`;
+};
+const sign = '<path fill="#ffffff" d="M-17 -236H17V6H-17z"/>' +
+  [-218, -92, -56, -20].map(y => `<path fill="#c2201b" d="M-17 ${y}L17 ${y - 14}V${y + 5}L-17 ${y + 19}z"/>`).join('') +
+  '<path fill="#e0b35a" d="M-108 -186H108V-120H-108z"/><path fill="#a3211b" d="M-101 -179H101V-127H-101z"/>' + stroke('M-94 -165H-52M60 -141H94M-90 -138H-66M50 -168H92', 1.6, '#7d1512') +
+  '<text x="0" y="-139" text-anchor="middle" font-family="Oleo Script,Georgia,serif" font-weight="700" font-size="41" fill="#ffe2a0">North Pole</text>' +
+  '<path fill="#ffffff" d="M-116 -178C-122 -196 -98 -200 -86 -194C-70 -204 -44 -196 -30 -192C-8 -202 30 -200 44 -192C66 -202 88 -198 96 -193C116 -200 122 -182 114 -176C100 -168 92 -182 78 -178C60 -172 40 -184 20 -179C-10 -174 -30 -184 -54 -178C-76 -172 -96 -184 -116 -178z"/>' +
+  '<path fill="#ffffff" d="M-112 -124H112V-114Q106 -108 103 -114Q99 -78 94 -114Q84 -108 80 -113Q75 -92 70 -113H36Q31 -84 25 -113H-26Q-31 -96 -36 -113H-52Q-58 -72 -64 -113Q-72 -108 -78 -113Q-83 -88 -88 -113Q-94 -108 -98 -113Q-102 -96 -106 -114Q-112 -114 -112 -124z"/>' +
+  '<path fill="#ffffff" d="M-23 -230C-28 -248 -10 -254 0 -250C14 -256 28 -246 22 -230C14 -222 8 -234 0 -229C-8 -224 -16 -224 -23 -230z"/>';
+const drift = '<path fill="#bcdcea" d="M-112 22C-124 -8 -92 -24 -76 -14C-66 -40 -28 -38 -20 -18C2 -44 44 -36 48 -14C74 -28 106 -12 100 22z"/><path fill="#ffffff" d="M-136 30C-140 4 -106 -4 -92 8C-80 -14 -46 -10 -40 6C-20 -14 18 -10 24 8C44 -10 74 -4 78 10C100 0 126 8 124 30z"/>';
+
+// ── Picture side ──
+$('pic').innerHTML = `<div><img src="${CARD.art}" alt=""></div>`;
+
+// ── Cut-outs around the card ──
+$('cast').innerHTML = pieceSvg('fir', 'fir') + `<svg class="pole" viewBox="-125 -260 250 295">${cut(sign + drift)}</svg>` + pieceSvg('rottie', 'rottie') + pieceSvg('staffy', 'staffy') + pieceSvg('kitkat', 'kitkat');
+
+// ── Stamp and postmark ──
+const side = (n, step, dir) => Array.from({length: n}, () => `${dir}`).join('');
+$('stamp').innerHTML = cut(`<path fill="#ffffff" d="M0 0${side(12, 10, 'h2a3 3 0 0 0 6 0h2')}${side(15, 10, 'v2a3 3 0 0 0 0 6v2')}${side(12, 10, 'h-2a3 3 0 0 0 -6 0h-2')}${side(15, 10, 'v-2a3 3 0 0 0 0 -6v-2')}z"/>`, .4) +
+  '<path fill="#c2201b" d="M10 10H110V140H10z"/><circle cx="60" cy="58" r="37" fill="#d5e8ef"/><circle cx="60" cy="58" r="31" fill="#17629b"/>' +
+  `<clipPath id="face"><circle cx="60" cy="58" r="32"/></clipPath><g clip-path="url(#face)"><image href="${CARD.art}" width="2000" height="1421" transform="translate(60 58) scale(.185) translate(-1845 -1070)"/></g>` +
+  '<g fill="#ffffff" font-family="Oleo Script,Georgia,serif" font-weight="700" text-anchor="middle"><text x="60" y="115" font-size="18">Christmas</text><text x="60" y="132" font-size="13">1 mince pie</text></g>';
+$('mark').innerHTML = `<g fill="none" stroke="#0b3f73" stroke-width="2.6"><circle cx="58" cy="60" r="54"/><circle cx="58" cy="60" r="34" stroke-width="1.6"/>${[28, 44, 60, 76, 92].map(y => `<path d="M${y === 60 ? 114 : y === 44 || y === 76 ? 111 : 103} ${y}q13 -10 26 0t26 0t26 0t26 0"/>`).join('')}</g>
+  <defs><path id="up" d="M18 60a40 40 0 0 1 80 0"/><path id="dn" d="M10 60a48 48 0 0 0 96 0"/></defs>
+  <g fill="#0b3f73" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" font-size="10.5"><text><textPath href="#up" startOffset="50%">SANTA’S POST OFFICE</textPath></text><text font-size="12"><textPath href="#dn" startOffset="50%">NORTH POLE</textPath></text><text x="58" y="57" font-size="13" id="d1"></text><text x="58" y="73" font-size="13" id="d2"></text></g>`;
+const bits = CARD.postmarkDate.split(' ');
+$('d2').textContent = bits.pop(); $('d1').textContent = bits.join(' ');
+// The dogs pull Santa's sleigh
+$('sleigh').innerHTML = cut(sleigh('#c2201b') + stroke('M36 -19Q110 20 200 -10Q290 10 380 -40', 2.4, '#8d120f')) + place('rottie', 145, -98, 128) + place('staffy', 318, -120, 126);
+
+// Postcard on a paper parachute, and the post box it lands in
+$('parcel').innerHTML = cut(`<path fill="#c2201b" d="M-56 -50A56 56 0 0 1 56 -50Q42 -60 28 -50Q14 -60 0 -50Q-14 -60 -28 -50Q-42 -60 -56 -50z"/><path fill="#ffffff" d="M-28 -50Q-26 -92 0 -106Q26 -92 28 -50Q14 -60 0 -50Q-14 -60 -28 -50z"/>` +
+  stroke('M-56 -50L-30 12M-28 -50L-24 12M28 -50L24 12M56 -50L30 12', 1.6, '#0b3f73') +
+  '<path fill="#ffffff" d="M-40 8H40V58H-40z"/><path fill="#c2201b" d="M20 14H34V31H20z"/>', .6) + stroke('M-32 22H4M-32 32H8M-32 42H0', 2.4, '#7fa3c4');
+$('post').innerHTML = cut('<path fill="#c2201b" d="M12 34C12 8 88 8 88 34V160H12z"/>', .8) + '<path fill="#9b1713" d="M66 17C80 20 88 26 88 34V160H66z"/>' +
+  '<path fill="#8d120f" d="M6 156H94V172H6z"/><path fill="#ffffff" d="M22 88H78V122H22z"/><path fill="#5e0c0a" d="M22 54H78V65H22z"/><path fill="#e2402c" d="M18 48H82V55H18z"/>' +
+  '<g fill="#c2201b" font-family="Oleo Script,Georgia,serif" font-weight="700" text-anchor="middle" font-size="13"><text x="50" y="103">North</text><text x="50" y="116">Pole Post</text></g>' +
+  cut('<path fill="#ffffff" d="M6 36C0 20 16 8 30 9C40 -3 62 -2 70 9C86 8 100 20 94 36C90 44 82 36 76 38C70 48 62 36 54 38C46 42 40 34 32 39C24 46 18 34 6 36z"/>', .5);
+
+$('snow').innerHTML = Array.from({length: 42}, () => { const r = rnd(5, 14), t = rnd(9, 20); return `<i style="width:${r}px;height:${r}px;left:${rnd(0, 99)}%;background:${['#ffffff', '#ffffff', '#f2a9c0', '#c79cc4', '#f3c722', '#f0805f', '#8fd0b4'][Math.random() * 7 | 0]};opacity:${rnd(.65, 1)};--dx:${rnd(-50, 50)}px;--rest:${rnd(2, 95)}%;animation-duration:${t}s;animation-delay:${-rnd(0, t)}s"></i>`; }).join('');
+
+// ── Layout ──
+const fit = () => {
+  const W = innerWidth, H = innerHeight, tall = W / H < .85, r = tall ? .72 : 1.4075;
+  const w = Math.min(W * (tall ? .88 : .67), (H - 130) * r, 1000), st = document.documentElement.style;
+  // On wide screens the card grows when it turns to the painting
+  st.setProperty('--up', tall ? 1 : Math.min(W * .86, (H - 120) * r, 1150) / w);
+  st.setProperty('--w', w + 'px'); st.setProperty('--h', w / r + 'px');
+  document.body.classList.toggle('tall', tall);
+  const k = tall ? .7 : 1, n = Math.max(1, Math.round(W / 420)), rep = b => Array.from({length: n}, () => b).flat();
+  $('wall').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  $('wall').innerHTML = cut(hang(W, H * .24, rep([[3, 12], [4, -30], [3, 18]]), '#b98fbd')) + cut(hang(W, H * .13, rep([[4, 20], [3, -26], [4, 6]]), '#e6bcd2')) + cut(hang(W, H * .05, rep([[3, -8], [4, 14], [3, -6]]), '#fdf6f8')) +
+    cut(Array.from({length: Math.ceil(W / 90)}, (_, i) => tree(i * 90 + 30, H * .86 + i % 3 * 8, k * (.8 + i * 7 % 5 * .12), '#2f9a72', '#1c7a58')).join('') + `<path fill="#23875f" d="M0 ${H * .86}Q${W * .3} ${H * .8} ${W * .55} ${H * .86}T${W} ${H * .85}V${H + 20}H0z"/>`) +
+    cut(`<path fill="#f4f8f9" d="M0 ${H * .93}Q${W * .25} ${H * .87} ${W * .55} ${H * .93}T${W} ${H * .91}V${H + 20}H0z"/>`) +
+    Array.from({length: Math.ceil(W / 34)}, (_, i) => `<circle cx="${i * 34 + i * 13 % 17}" cy="${H * .955 + i * 29 % 37 * H / 900}" r="${4 + i * 5 % 8}" fill="${['#f3c722', '#c79cc4', '#f2a9c0', '#f0805f', '#7fb3e0'][i % 5]}"/>`).join('');
+};
+addEventListener('resize', fit); fit();
+$('pic').setAttribute('aria-label', CARD.artDescription);
+
+// ── Flip ──
+const flip = () => {
+  const on = $('card').classList.toggle('pictured');
+  $('pic').setAttribute('aria-hidden', !on); $('written').setAttribute('aria-hidden', on);
+  document.body.classList.toggle('away', on); $('closer').hidden = !on;
+  $('go').textContent = on ? 'Read the message' : 'Flip the postcard';
+};
+$('go').onclick = $('drop').onclick = flip;
+const zoom = $('zoom');
+zoom.querySelector('img').src = CARD.art; zoom.querySelector('img').alt = CARD.artDescription;
+$('closer').onclick = () => zoom.showModal();
+$('shut').onclick = () => zoom.close();
+
+
+// ── Opening scene: Santa stops overhead, the postcard parachutes into the post box, then springs out ──
+let playing = [], timer = 0;
+const finish = () => {
+  if (!document.body.classList.contains('intro')) return;
+  clearTimeout(timer);
+  document.body.classList.remove('intro'); document.body.classList.add('here');
+  playing.forEach(a => a.cancel());
+  if (!still) $('mark').animate([{transform: 'scale(2.4) rotate(-22deg)', opacity: 0}, {transform: 'scale(.94) rotate(-9deg)', opacity: 1, offset: .75}, {transform: 'rotate(-9deg)', opacity: .82}], {duration: 420, delay: 250, fill: 'backwards', easing: 'ease-in'});
+};
+const play = () => {
+  if (!document.body.classList.contains('intro')) return;
+  const W = innerWidth, sw = $('sleigh').clientWidth || Math.min(560, W * .74), sTop = innerHeight * .12, sh = sw * 230 / 560;
+  const bx = $('post').getBoundingClientRect(), slot = bx.top + bx.height * .35, pw = Math.min(110, W * .24), ph = pw * 170 / 120;
+  const hover = W / 2 - sw * .3, from = -sw * .16, y0 = sTop + sh * .72 - ph * .5, y1 = slot - ph * .8;
+  const st = $('stage').getBoundingClientRect(), up = slot - (st.top + st.height / 2);
+  const go = (id, frames, delay, duration, easing = 'linear') => playing.push($(id).animate(frames, {delay, duration, easing, fill: 'both'}));
+  const m = (x, y, a) => `translate(${x}px,${y}px) rotate(${a}deg)`;
+  go('sleigh', [
+    {transform: m(-sw * 1.15, 70, -7), easing: 'cubic-bezier(.2,.6,.4,1)'}, {transform: m(hover, 0, 0), offset: .42, easing: 'ease-in-out'},
+    {transform: m(hover, 9, 1.5), offset: .53, easing: 'ease-in-out'}, {transform: m(hover, 0, 0), offset: .62, easing: 'cubic-bezier(.6,0,.9,.6)'}, {transform: m(W + 60, -90, -9)}], 0, 3900);
+  go('parcel', [
+    {transform: m(from, y0, 0) + ' scale(.25)', opacity: 0}, {transform: m(from, y0 + 20, -10) + ' scale(1)', opacity: 1, offset: .14, easing: 'ease-in-out'},
+    {transform: m(from * .1 + 26, y0 + (y1 - y0) * .42, 12), opacity: 1, offset: .45, easing: 'ease-in-out'}, {transform: m(-14, y0 + (y1 - y0) * .75, -8), opacity: 1, offset: .7, easing: 'ease-in-out'},
+    {transform: m(0, y1, 0), opacity: 1, offset: .87, easing: 'ease-in'}, {transform: m(0, slot - ph * .5, 0) + ' scale(.45,.04)', opacity: 0}], 1750, 2350);
+  go('post', [{transform: 'none'}, {transform: 'scale(1.1,.9)', offset: .08}, {transform: 'scale(.94,1.08) rotate(-3deg)', offset: .18}, {transform: 'scale(1.06,.94) rotate(3deg)', offset: .28}, {transform: 'none', offset: .4}, {transform: 'none', offset: .72, easing: 'ease-in'}, {transform: 'translateY(190%)'}], 4050, 1750, 'ease-in-out');
+  playing.push($('drop').animate([
+    {transform: `translate3d(0,${up}px,0) scale(.08,.02)`, opacity: 0}, {transform: `translate3d(0,${up - 60}px,0) scale(.16) rotateZ(-8deg)`, opacity: 1, offset: .15},
+    {transform: `translate3d(0,${up * .1 - 40}px,60px) scale(.62) rotateZ(9deg) rotateX(-24deg)`, opacity: 1, offset: .6}, {transform: 'none', opacity: 1}], {delay: 4650, duration: 1250, easing: 'ease-in-out', fill: 'both'}));
+  go('skip', [{opacity: 1}, {opacity: 0}], 5200, 300);
+  timer = setTimeout(finish, 5950);
+};
+$('skip').onclick = finish;
+if (still) finish();
+else {
+  // Wait for the painting to load, so the dogs are there from the first frame
+  Promise.race([zoom.querySelector('img').decode().catch(() => {}), new Promise(ok => setTimeout(ok, 5000))]).then(play);
+  if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => {
+    $('tilt').style.transform = `rotateY(${(e.clientX / innerWidth - .5) * 14}deg) rotateX(${(.5 - e.clientY / innerHeight) * 10}deg)`;
+  });
+}
+$('mark').style.transform = 'rotate(-9deg)';
+}
+</script>
+</body>
+</html>
